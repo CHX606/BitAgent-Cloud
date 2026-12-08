@@ -1,0 +1,92 @@
+{
+  "benchmark": "phase3_live_llm_e2e_collaborative_agent_workflow",
+  "measured_at": "2026-12-02T17:04:18.327957+00:00",
+  "llm_model": "deepseek-flash",
+  "database_engine": "postgresql",
+  "project_id": "proj_commerce_core",
+  "initial_base_commit": "476179f04409b41d35765d9d684ea5fc4f5a65be",
+  "primary_task": {
+    "task_id": "task_fix_coupon",
+    "branch_name": "agent/task_fix_coupon",
+    "final_status": "SUCCEEDED",
+    "steps_used": 3,
+    "tokens_used": 1538,
+    "prompt_prefix_hash": "049a6c556d5bdf52",
+    "cache_hit_turns": 1,
+    "phase1_investigate_and_synthesize_ms": 5711.67,
+    "phase2_warm_sandbox_baseline_verify_ms": 1995.71,
+    "events_replayed_before_approval": 5,
+    "span_count": 7,
+    "span_breakdown": [
+      {
+        "span_kind": "ORCHESTRATOR",
+        "name": "Phase1_InvestigateAndSuspendForApproval",
+        "duration_ms": 5637.87,
+        "tokens_used": 1538
+      },
+      {
+        "span_kind": "MCP_PUBLIC",
+        "name": "PublicStatelessMCP(issues+guidelines)",
+        "duration_ms": 76.58,
+        "tokens_used": 0
+      },
+      {
+        "span_kind": "SUBAGENT_READONLY",
+        "name": "SubAgent-2-TestInspector",
+        "duration_ms": 20.61,
+        "tokens_used": 0
+      },
+      {
+        "span_kind": "SUBAGENT_READONLY",
+        "name": "SubAgent-1-SourceInspector",
+        "duration_ms": 55.37,
+        "tokens_used": 0
+      },
+      {
+        "span_kind": "SUBAGENT_READONLY",
+        "name": "SubAgent-3-ConfigAndDocs",
+        "duration_ms": 4.77,
+        "tokens_used": 0
+      },
+      {
+        "span_kind": "LLM_SYNTHESIS",
+        "name": "MainAgentPatchSynthesis",
+        "duration_ms": 4992.13,
+        "tokens_used": 1538
+      },
+      {
+        "span_kind": "SANDBOX_VERIFICATION",
+        "name": "WarmPoolIncrementalBaselineVerify",
+        "duration_ms": 1112.41,
+        "tokens_used": 0
+      }
+    ]
+  },
+  "incremental_baseline_diagnosis": {
+    "verdict": "PASSED_WITH_PRE_EXISTING",
+    "fixed_failures": [
+      "tests/test_pricing.py::test_coupon_exceeding_subtotal_clamps_goods_at_zero"
+    ],
+    "pre_existing_failures": [
+      "tests/test_legacy_report.py::test_legacy_v0_banner_format"
+    ],
+    "new_regressions": [],
+    "baseline_warm_lease_ms": 0.01,
+    "patched_warm_lease_ms": 0.03
+  },
+  "merge_outcome": {
+    "merged": true,
+    "fast_forward": true,
+    "has_conflicts": false,
+    "target_branch": "main",
+    "source_branch": "agent/task_fix_coupon",
+    "base_commit": "476179f04409b41d35765d9d684ea5fc4f5a65be",
+    "target_head_before": "476179f04409b41d35765d9d684ea5fc4f5a65be",
+    "merged_commit": "da1c39194decdcb0a0cd877f513b2bb6043477f0",
+    "conflicting_files": [],
+    "conflict_details": {},
+    "message": "快进合并成功（Fast-Forward -> da1c3919）"
+  },
+  "concurrent_pending_task_id": "task_guard_stock",
+  "total_wall_ms": 15460.36
+}

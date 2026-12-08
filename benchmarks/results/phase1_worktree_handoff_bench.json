@@ -1,0 +1,37 @@
+{
+  "benchmark": "phase1_worktree_and_cross_user_cas_handoff",
+  "measured_at": "2026-12-02T17:05:54.177935+00:00",
+  "database_engine": "postgresql",
+  "worktree_vs_full_clone": {
+    "concurrent_tasks": 8,
+    "base_repo_bytes": 1203091,
+    "full_clones_total_bytes": 9471096,
+    "worktrees_incremental_bytes": 8965328,
+    "combined_base_plus_worktrees_bytes": 10168419,
+    "incremental_disk_saved_ratio": 0.0534,
+    "full_clone_wall_ms": 3688.21,
+    "full_clone_mean_ms": 461.02,
+    "full_clone_p95_ms": 512.69,
+    "worktree_wall_ms": 2901.97,
+    "worktree_mean_ms": 362.61,
+    "worktree_p50_ms": 358.55,
+    "worktree_p95_ms": 393.8,
+    "wall_time_speedup_factor": 1.27
+  },
+  "cross_user_handoff_and_cas": {
+    "initiator": "alice_dev (developer)",
+    "suspended_state": "WAITING_APPROVAL",
+    "worker_slot_released_on_suspend": true,
+    "cursor_replayed_events_count": 5,
+    "concurrent_reviewers": [
+      "bob_maintainer",
+      "erin_maintainer"
+    ],
+    "cas_outcomes": [
+      "CONFLICT_409",
+      "SUCCEEDED_200"
+    ],
+    "single_winner_enforced": true,
+    "branch_merged_to_main": true
+  }
+}

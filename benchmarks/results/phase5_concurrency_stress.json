@@ -1,0 +1,87 @@
+{
+  "benchmark": "phase5_concurrency_stress",
+  "measured_at": "2026-12-06T05:45:41.802117+00:00",
+  "database_engine": "postgresql",
+  "model": "ScriptedToolModel（固定 3 次工具调用，每次 0.3~1.2s 随机延迟，模拟真实模型耗时）",
+  "parameters": {
+    "tasks": 40,
+    "slots": 8,
+    "warm_pool": 4,
+    "developers": 4,
+    "maintainers": 2
+  },
+  "timing": {
+    "submit_all_ms": 18760.1,
+    "submit_per_task_ms": 469.0,
+    "agent_phase_s": 14.39,
+    "approve_and_verify_phase_s": 35.22,
+    "total_s": 49.61,
+    "throughput_tasks_per_min": 48.4
+  },
+  "scheduler": {
+    "slots": 8,
+    "peak_busy_slots": 8,
+    "busy_slot_seconds": 357.57,
+    "wall_seconds": 49.61,
+    "slot_utilization": 0.9009,
+    "agent_queue_wait_ms": {
+      "count": 40,
+      "p50": 5476.03,
+      "p95": 10904.86,
+      "max": 11423.68
+    },
+    "verify_queue_wait_ms": {
+      "count": 80,
+      "p50": 14278.68,
+      "p95": 29168.89,
+      "max": 29649.82
+    }
+  },
+  "sandbox_pool": {
+    "total_warm_leases": 80,
+    "destroyed": 80
+  },
+  "integrity": {
+    "final_status_counts": {
+      "SUCCEEDED": 40
+    },
+    "tasks_with_event_seq_gaps": 0,
+    "invalid_state_transitions": 0,
+    "distinct_branches": 40,
+    "ledger_sum_of_tasks": 110400,
+    "ledger_project_today": 110400,
+    "ledger_expected": 110400,
+    "phase1_failures": [],
+    "leftover_sandbox_containers": 0,
+    "approvals_single_winner": 40,
+    "approval_conflicts_409": 40
+  },
+  "legacy_vs_new_under_contention": {
+    "threads": 16,
+    "operations": 800,
+    "tokens_per_op": 10,
+    "legacy_read_modify_write_meter": {
+      "expected_tokens": 8000,
+      "recorded_tokens": 520,
+      "lost_updates": 748,
+      "errors": 0
+    },
+    "atomic_meter": {
+      "expected_tokens": 8000,
+      "recorded_tokens": 8000,
+      "lost_updates": 0,
+      "errors": 0
+    },
+    "legacy_max_plus_one_append": {
+      "attempted": 800,
+      "inserted": 76,
+      "primary_key_conflicts": 724
+    },
+    "locked_append": {
+      "attempted": 800,
+      "inserted": 800,
+      "errors": 0,
+      "contiguous": true
+    }
+  }
+}

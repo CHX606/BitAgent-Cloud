@@ -1,0 +1,52 @@
+{
+  "benchmark": "phase2_docker_sandbox_cold_vs_warm_pool",
+  "measured_at": "2026-12-02T17:04:00.489523+00:00",
+  "image": "bitagent-sandbox:py-node",
+  "warm_pool_size": 3,
+  "iterations": 8,
+  "cold_docker_run": {
+    "total_mean_ms": 1172.63,
+    "total_p50_ms": 1177.36,
+    "total_p95_ms": 1206.0,
+    "container_boot_mean_ms": 256.04,
+    "samples_ms": [
+      1134.53,
+      1207.24,
+      1203.7,
+      1188.04,
+      1127.08,
+      1166.67,
+      1160.07,
+      1193.73
+    ]
+  },
+  "warm_pool_exec": {
+    "total_mean_ms": 863.4,
+    "total_p50_ms": 849.04,
+    "total_p95_ms": 951.87,
+    "lease_acquire_mean_ms": 0.02,
+    "samples_ms": [
+      819.97,
+      886.14,
+      856.06,
+      974.27,
+      910.26,
+      842.02,
+      824.01,
+      794.44
+    ]
+  },
+  "comparison": {
+    "end_to_end_speedup_mean": 1.36,
+    "end_to_end_speedup_p50": 1.39,
+    "container_acquire_speedup_factor": 5120.8,
+    "latency_saved_per_run_ms": 309.23
+  },
+  "security_boundaries_verified": {
+    "non_root_uid": "10001",
+    "network_airgap_blocked": true,
+    "git_dir_readonly_blocked": true,
+    "pyproject_config_readonly_blocked": true,
+    "rootfs_readonly_blocked": true
+  }
+}

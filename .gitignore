@@ -1,0 +1,27 @@
+# Python & Virtualenv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets & Runtime Data
+.env
+.env.local
+data/
+tmp/
+artifacts/
+workspaces_runtime/
+
+# Node & Frontend
+node_modules/
+apps/cloud-web/node_modules/
+apps/cloud-web/dist/
+*.tsbuildinfo
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
