@@ -10,6 +10,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+# services/agent/src/bit_agent/cloud/paths.py -> parents[5] 即仓库根目录
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[5]
 ENV_FILE: Path = PROJECT_ROOT / ".env"
 

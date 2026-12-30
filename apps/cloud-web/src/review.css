@@ -1,0 +1,223 @@
+/* 逐行评审意见，以及合并后撤回 */
+
+/* 行号本身就是“写意见”的按钮：平时看着和普通行号一样，悬停或键盘选中时露出加号 */
+.dl .ln-btn {
+  position: relative;
+  border: 0;
+  padding-block: 0;
+  padding-left: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.dl:hover .ln-btn,
+.dl .ln-btn:focus-visible {
+  color: var(--ink);
+  opacity: 1;
+}
+.dl:hover .ln-btn::before,
+.dl .ln-btn:focus-visible::before {
+  content: '+';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--active);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 14px;
+  text-align: center;
+  transform: translateY(-50%);
+}
+.dl .ln-btn:focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: -2px;
+}
+
+/* 代码可以横向滚动，意见固定在左边、和可见宽度一样宽 */
+.rv-thread {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border-block: 1px solid var(--line);
+  background: var(--bg);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rv-comment {
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--active);
+}
+.rv-comment[data-resolved] {
+  border-left-color: var(--line-strong);
+  color: var(--ink-3);
+}
+.rv-comment header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.rv-comment time {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.rv-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ok);
+  font-size: 12px;
+}
+.rv-comment p {
+  margin: 2px 0 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.link.rv-danger {
+  color: var(--danger);
+}
+.rv-form,
+.rv-revert {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.rv-form label,
+.rv-revert label {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.rv-form textarea,
+.rv-revert textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+.rv-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.rv-open-count {
+  align-self: center;
+  color: var(--warn-ink);
+}
+
+/* 要求修改时会一起发出去的行意见 */
+.rv-attached {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--side);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.rv-attached p {
+  margin: 0 0 4px;
+}
+.rv-attached ul {
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.rv-attached li {
+  overflow-wrap: anywhere;
+}
+.rv-attached .mono {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* 撤回 */
+.rv-merged-off {
+  color: var(--ink-3);
+}
+.rv-reverted {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--side);
+}
+.rv-reverted p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rv-reverted svg {
+  vertical-align: -2px;
+}
+.rv-problem {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r);
+  font-size: 13px;
+}
+.rv-problem p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rv-problem ul {
+  max-height: 180px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  overflow-y: auto;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.rv-problem summary {
+  margin-top: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.rv-problem pre {
+  max-height: 260px;
+  margin: 6px 0 0;
+  overflow: auto;
+  font-size: 12px;
+}
+
+/* 正写着、那一版就被别人处理了的行意见 */
+.rv-stranded {
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn, var(--active));
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rv-stranded p {
+  margin: 0;
+}
+.rv-stranded ul {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+  max-height: 180px;
+  overflow: auto;
+}
+.rv-stranded li {
+  overflow-wrap: anywhere;
+}

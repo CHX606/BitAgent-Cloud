@@ -1,0 +1,134 @@
+.bug-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 760px;
+  margin: 24px auto 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.bug-panel h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bug-hint {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.bug-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.bug-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bug-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.bug-item:last-child {
+  padding-bottom: 0;
+}
+.bug-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.bug-title strong {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bug-panel .tag.bug-sev-blocker {
+  color: var(--danger);
+}
+.bug-panel .tag.bug-sev-major {
+  color: var(--warn-ink);
+}
+.bug-meta {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.bug-meta.warn-text {
+  color: var(--warn-ink);
+}
+.bug-meta .link {
+  text-align: left;
+  color: var(--ink);
+}
+.bug-detail summary {
+  width: fit-content;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.bug-detail .prose {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--side);
+  font-size: 13px;
+}
+.bug-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--r);
+  background: var(--side);
+}
+.bug-form input,
+.bug-form textarea,
+.bug-act textarea {
+  width: 100%;
+}
+.bug-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bug-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.bug-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bug-act {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.bug-act label {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.bug-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

@@ -4,7 +4,7 @@ services:
     container_name: bitagent-cloud-postgres
     environment:
       POSTGRES_USER: bitagent
-      POSTGRES_PASSWORD: local-compose-example
+      POSTGRES_PASSWORD: bitagent_dev_password
       POSTGRES_DB: bitagent_cloud
     ports:
       - "127.0.0.1:15432:5432"

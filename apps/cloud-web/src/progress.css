@@ -1,0 +1,128 @@
+.prog {
+  grid-template-columns: minmax(0, 1fr);
+}
+.prog .section {
+  grid-template-columns: minmax(0, 1fr);
+}
+.prog-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+}
+.prog-stat dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.prog-stat dd {
+  display: grid;
+  margin: 0;
+}
+.prog-num {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.prog-stat-note,
+.prog-meta,
+.prog-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.prog-list,
+.prog-blockers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.prog-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.prog-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.prog-title strong {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.prog-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.prog-bar {
+  flex: 1 1 180px;
+  max-width: 420px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.prog-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ink);
+}
+.prog-jump {
+  display: grid;
+  gap: 0 12px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.prog-jump:hover {
+  background: var(--hover);
+}
+.prog-jump-main,
+.prog-jump-sub {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prog-jump-sub {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.prog .tag.prog-sev-blocker {
+  color: var(--danger);
+}
+.prog .tag.prog-sev-major {
+  color: var(--warn-ink);
+}
+.prog-people {
+  max-width: 560px;
+}
+.prog-people th.num {
+  text-align: right;
+}
+.prog-people td {
+  overflow-wrap: anywhere;
+}
+.prog-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.prog-req {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+}

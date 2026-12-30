@@ -1,0 +1,91 @@
+.plan-card {
+  max-width: 760px;
+  min-width: 0;
+  margin: 20px auto 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--side);
+}
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.plan-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.plan-status {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.plan-status.plan-pending,
+.plan-status.plan-changes {
+  color: var(--warn-ink);
+}
+.plan-status.plan-approved {
+  color: var(--ok);
+}
+.plan-meta {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.plan-nav {
+  display: inline-flex;
+  gap: 10px;
+  margin-left: auto;
+}
+.plan-nav .link:disabled {
+  color: var(--ink-3);
+  text-decoration: none;
+  cursor: default;
+}
+.plan-card .rich-text {
+  margin-top: 10px;
+}
+.plan-comment {
+  margin: 12px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.plan-note {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.plan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 8px;
+}
+.plan-form label {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.plan-form textarea {
+  width: 100%;
+  resize: vertical;
+}
+.plan-card .review-actions,
+.plan-card .reject-form {
+  margin-top: 10px;
+}
+.plan-error {
+  max-width: 760px;
+  margin: 12px auto 0;
+  color: var(--danger);
+  font-size: 13px;
+}

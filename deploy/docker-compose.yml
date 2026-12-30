@@ -1,0 +1,73 @@
+# 正式部署用。不要直接运行，用 deploy/start.sh：它会生成密码、检查配置再启动。
+name: bitagent
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bitagent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请用 deploy/start.sh 启动}
+      POSTGRES_DB: bitagent
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitagent -d bitagent -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/app.Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    restart: unless-stopped
+    # 停机时先把手上任务的进度存好
+    stop_grace_period: 60s
+    env_file: .env
+    environment:
+      BITAGENT_DATABASE_URL: postgresql://bitagent:${POSTGRES_PASSWORD}@postgres:5432/bitagent
+      BITAGENT_WORKSPACES_ROOT: /data/workspaces
+      BITAGENT_BACKUP_DIR: /backups
+      BITAGENT_TRUST_PROXY: "1"
+      TZ: ${TZ:-Asia/Shanghai} # 每天几点备份按这个时区算
+      BITAGENT_SANDBOX_IMAGE: bitagent-sandbox:py-node
+    volumes:
+      - data:/data
+      - ${BACKUP_PATH:-./backups}:/backups
+      # 平台要给每个任务建隔离容器。能用 Docker 就等于有这台机器的管理权，所以这台机器最好专门给它用
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:18200/api/v1/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certs:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  db:
+  data:
+  certs:

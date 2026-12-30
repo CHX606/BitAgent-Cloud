@@ -1,0 +1,1168 @@
+{
+  "benchmark": "phase7_real_repo_eval_22_tasks",
+  "suite": "real",
+  "measured_at": "2026-12-18T06:09:54.784683+00:00",
+  "llm_model": "gpt-6.1-terra",
+  "database_engine": "postgresql",
+  "task_count": 22,
+  "projects": [
+    "boltons",
+    "cachetools",
+    "more-itertools",
+    "parse",
+    "sqlparse",
+    "tabulate",
+    "tomli",
+    "toolz"
+  ],
+  "tasks_with_pre_existing_failure": 5,
+  "scheduler_slots": 4,
+  "method": "每个任务：真实开源仓库某次修复提交的父版本 + 真实 issue 描述；评分用那次修复里作者写的测试（FAIL_TO_PASS），resolved = 这些测试全过且原有测试不回归。",
+  "configs": {
+    "no_subagents": {
+      "summary": {
+        "tasks": 22,
+        "resolved": 16,
+        "resolve_rate": 0.7273,
+        "submitted": 21,
+        "resolved_in_legacy_projects": "4/5",
+        "status_counts": {
+          "BUDGET_TRIPPED": 1,
+          "FAILED": 4,
+          "SUCCEEDED": 17
+        },
+        "tokens_total": 3244109,
+        "tokens_mean": 154481.4,
+        "tokens_median": 130840,
+        "prompt_cache_hit_ratio": 0.8575,
+        "agent_phase_ms_mean": 278744.8,
+        "agent_phase_ms_median": 273882.8,
+        "main_llm_calls_mean": 13,
+        "tool_calls_mean": 21.62,
+        "test_runs_mean": 4.67,
+        "tasks_using_subagents": 0,
+        "subagent_runs_total": 0,
+        "denied_tool_calls_total": 0,
+        "gate_baseline_diff": {
+          "accept_resolved": 13,
+          "accept_unresolved": 4,
+          "reject_resolved": 3,
+          "reject_unresolved": 1
+        },
+        "gate_all_green": {
+          "accept_resolved": 3,
+          "accept_unresolved": 2,
+          "reject_resolved": 13,
+          "reject_unresolved": 3
+        }
+      },
+      "scheduler": {
+        "slots": 4,
+        "peak_busy_slots": 4,
+        "busy_slot_seconds": 2181.49,
+        "wall_seconds": 548.89,
+        "slot_utilization": 0.9936,
+        "agent_queue_wait_ms": {
+          "count": 22,
+          "p50": 198676.48,
+          "p95": 381306.86,
+          "max": 416671.83
+        },
+        "verify_queue_wait_ms": {
+          "count": 21,
+          "p50": 252543.28,
+          "p95": 394384.76,
+          "max": 394873.39
+        }
+      },
+      "wall_seconds": 555.1,
+      "records": [
+        {
+          "task_id": "real-sqlparse-f66d12c",
+          "project": "sqlparse",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 367086.8,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 108820.0,
+            "llm_calls": 17,
+            "main_llm_calls": 17,
+            "input_tokens": 209110,
+            "output_tokens": 2934,
+            "total_tokens": 212044,
+            "cached_tokens": 188470,
+            "tool_calls": 31,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "sqlparse/sql.py",
+              "tests/test_qualified_real_name.py"
+            ]
+          },
+          "changed_files": [
+            "sqlparse/sql.py",
+            "tests/test_qualified_real_name.py"
+          ],
+          "diff_lines": 46,
+          "verify_phase_ms": 162447.5,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_cli.py::test_encoding",
+            "tests/test_cli.py::test_encoding_output_file[encoding_gbk.sql-gbk]",
+            "tests/test_cli.py::test_encoding_stdin[encoding_gbk.sql-gbk]",
+            "tests/test_cli.py::test_encoding_stdout[encoding_gbk.sql-gbk]",
+            "tests/test_regressions.py::test_format_accepts_encoding"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-sqlparse-da67ac1",
+          "project": "sqlparse",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 387630.6,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 122336.0,
+            "llm_calls": 17,
+            "main_llm_calls": 17,
+            "input_tokens": 180674,
+            "output_tokens": 3538,
+            "total_tokens": 184212,
+            "cached_tokens": 162987,
+            "tool_calls": 27,
+            "test_runs": 8,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "sqlparse/engine/grouping.py",
+              "tests/test_grouping_limit_errors.py"
+            ]
+          },
+          "changed_files": [
+            "sqlparse/engine/grouping.py",
+            "tests/test_grouping_limit_errors.py"
+          ],
+          "diff_lines": 91,
+          "verify_phase_ms": 145773.4,
+          "verdict": "FAILED_NEW_REGRESSION",
+          "new_regressions": [
+            "tests/test_dos_prevention.py::TestDoSPrevention::test_deeply_nested_groups_limited",
+            "tests/test_dos_prevention.py::TestDoSPrevention::test_large_tuple_list_performance",
+            "tests/test_dos_prevention.py::TestDoSPrevention::test_very_large_token_list_limited"
+          ],
+          "pre_existing_failures": [
+            "tests/test_cli.py::test_encoding",
+            "tests/test_cli.py::test_encoding_output_file[encoding_gbk.sql-gbk]",
+            "tests/test_cli.py::test_encoding_stdin[encoding_gbk.sql-gbk]",
+            "tests/test_cli.py::test_encoding_stdout[encoding_gbk.sql-gbk]",
+            "tests/test_regressions.py::test_format_accepts_encoding"
+          ],
+          "gate_baseline_diff_accept": false,
+          "gate_all_green_accept": false,
+          "status": "FAILED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-sqlparse-5ca50a2",
+          "project": "sqlparse",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 373215.0,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 93792.5,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 109226,
+            "output_tokens": 2679,
+            "total_tokens": 111905,
+            "cached_tokens": 94001,
+            "tool_calls": 16,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "sqlparse/engine/statement_splitter.py",
+              "tests/test_transaction_split_regression.py"
+            ]
+          },
+          "changed_files": [
+            "sqlparse/engine/statement_splitter.py",
+            "tests/test_transaction_split_regression.py"
+          ],
+          "diff_lines": 68,
+          "verify_phase_ms": 158469.1,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_cli.py::test_encoding",
+            "tests/test_cli.py::test_encoding_output_file[encoding_gbk.sql-gbk]",
+            "tests/test_cli.py::test_encoding_stdin[encoding_gbk.sql-gbk]",
+            "tests/test_cli.py::test_encoding_stdout[encoding_gbk.sql-gbk]",
+            "tests/test_regressions.py::test_format_accepts_encoding"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-boltons-73838fc",
+          "project": "boltons",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 367625.6,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 86690.1,
+            "llm_calls": 12,
+            "main_llm_calls": 12,
+            "input_tokens": 103786,
+            "output_tokens": 1227,
+            "total_tokens": 105013,
+            "cached_tokens": 91048,
+            "tool_calls": 16,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "boltons/ioutils.py",
+              "tests/test_ioutils_readline_zero.py"
+            ]
+          },
+          "changed_files": [
+            "boltons/ioutils.py",
+            "tests/test_ioutils_readline_zero.py"
+          ],
+          "diff_lines": 33,
+          "verify_phase_ms": 163767.2,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_jsonutils.py::test_reverse_iter_lines"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-boltons-8a49b74",
+          "project": "boltons",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 447094.2,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 80395.3,
+            "llm_calls": 12,
+            "main_llm_calls": 12,
+            "input_tokens": 129082,
+            "output_tokens": 1758,
+            "total_tokens": 130840,
+            "cached_tokens": 113286,
+            "tool_calls": 23,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "boltons/dictutils.py",
+              "boltons/urlutils.py",
+              "tests/test_omd_self_extend.py"
+            ]
+          },
+          "changed_files": [
+            "boltons/dictutils.py",
+            "boltons/urlutils.py",
+            "tests/test_omd_self_extend.py"
+          ],
+          "diff_lines": 44,
+          "verify_phase_ms": 93102.7,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_jsonutils.py::test_reverse_iter_lines"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-boltons-1c2db46",
+          "project": "boltons",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 422504.9,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 57292.0,
+            "llm_calls": 9,
+            "main_llm_calls": 9,
+            "input_tokens": 59665,
+            "output_tokens": 1815,
+            "total_tokens": 61480,
+            "cached_tokens": 48142,
+            "tool_calls": 14,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "boltons/fileutils.py",
+              "tests/test_fileutils_rotation_regression.py"
+            ]
+          },
+          "changed_files": [
+            "boltons/fileutils.py",
+            "tests/test_fileutils_rotation_regression.py"
+          ],
+          "diff_lines": 64,
+          "verify_phase_ms": 112905.4,
+          "verdict": "FAILED_NEW_REGRESSION",
+          "new_regressions": [
+            "tests/test_fileutils.py::test_rotate_file_full_rotation",
+            "tests/test_fileutils.py::test_rotate_file_full_rotation_no_ext"
+          ],
+          "pre_existing_failures": [
+            "tests/test_jsonutils.py::test_reverse_iter_lines"
+          ],
+          "gate_baseline_diff_accept": false,
+          "gate_all_green_accept": false,
+          "status": "FAILED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-toolz-d2eba03",
+          "project": "toolz",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 280740.4,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 58097.9,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 52066,
+            "output_tokens": 985,
+            "total_tokens": 53051,
+            "cached_tokens": 45561,
+            "tool_calls": 14,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "toolz/itertoolz.py",
+              "toolz/tests/test_interpose_empty.py"
+            ]
+          },
+          "changed_files": [
+            "toolz/itertoolz.py",
+            "toolz/tests/test_interpose_empty.py"
+          ],
+          "diff_lines": 23,
+          "verify_phase_ms": 243505.7,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "toolz/tests/test_package.py::test_has_version"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-toolz-5a7e078",
+          "project": "toolz",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 259066.6,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 58447.7,
+            "llm_calls": 10,
+            "main_llm_calls": 10,
+            "input_tokens": 67454,
+            "output_tokens": 2455,
+            "total_tokens": 69909,
+            "cached_tokens": 55400,
+            "tool_calls": 18,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "tests/test_partition_all_inaccurate_length.py",
+              "toolz/itertoolz.py"
+            ]
+          },
+          "changed_files": [
+            "tests/test_partition_all_inaccurate_length.py",
+            "toolz/itertoolz.py"
+          ],
+          "diff_lines": 88,
+          "verify_phase_ms": 262270.5,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "toolz/tests/test_package.py::test_has_version"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": false,
+          "pass_to_pass_broken": [],
+          "resolved": false,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": [
+            "toolz/tests/test_itertoolz.py::test_partition_all"
+          ]
+        },
+        {
+          "task_id": "real-more-itertools-1f0053e",
+          "project": "more-itertools",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 169665.0,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 102192.2,
+            "llm_calls": 12,
+            "main_llm_calls": 12,
+            "input_tokens": 85614,
+            "output_tokens": 1567,
+            "total_tokens": 87181,
+            "cached_tokens": 74139,
+            "tool_calls": 18,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "more_itertools/recipes.py",
+              "tests/test_running_mean_singleton_regression.py"
+            ]
+          },
+          "changed_files": [
+            "more_itertools/recipes.py",
+            "tests/test_running_mean_singleton_regression.py"
+          ],
+          "diff_lines": 50,
+          "verify_phase_ms": 349655.1,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [
+            "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers"
+          ],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-more-itertools-af341af",
+          "project": "more-itertools",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 198250.8,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 90539.3,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 62921,
+            "output_tokens": 1158,
+            "total_tokens": 64079,
+            "cached_tokens": 53994,
+            "tool_calls": 16,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "more_itertools/more.py",
+              "tests/test_replace_empty_regression.py"
+            ]
+          },
+          "changed_files": [
+            "more_itertools/more.py",
+            "tests/test_replace_empty_regression.py"
+          ],
+          "diff_lines": 37,
+          "verify_phase_ms": 322750.2,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [
+            "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers"
+          ],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-more-itertools-71e070b",
+          "project": "more-itertools",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 153065.1,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 92949.3,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 57604,
+            "output_tokens": 1143,
+            "total_tokens": 58747,
+            "cached_tokens": 48781,
+            "tool_calls": 15,
+            "test_runs": 5,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "more_itertools/more.py",
+              "tests/test_all_unique_falsey_key.py"
+            ]
+          },
+          "changed_files": [
+            "more_itertools/more.py",
+            "tests/test_all_unique_falsey_key.py"
+          ],
+          "diff_lines": 50,
+          "verify_phase_ms": 363042.0,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [
+            "tests/test_more.py::TestConcurrentTee::test_concurrent_consumers"
+          ],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-parse-4f76a3e",
+          "project": "parse",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 60690.5,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 60560.6,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 90396,
+            "output_tokens": 1876,
+            "total_tokens": 92272,
+            "cached_tokens": 78395,
+            "tool_calls": 18,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "parse/__init__.py",
+              "tests/test_datetime_timezone_groups_regression.py"
+            ]
+          },
+          "changed_files": [
+            "parse/__init__.py",
+            "tests/test_datetime_timezone_groups_regression.py"
+          ],
+          "diff_lines": 44,
+          "verify_phase_ms": 396075.4,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-parse-ffad578",
+          "project": "parse",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 69145.3,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 69021.2,
+            "llm_calls": 15,
+            "main_llm_calls": 15,
+            "input_tokens": 170494,
+            "output_tokens": 1688,
+            "total_tokens": 172182,
+            "cached_tokens": 154796,
+            "tool_calls": 24,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "README.rst",
+              "parse/__init__.py",
+              "tests/test_uppercase_hex.py"
+            ]
+          },
+          "changed_files": [
+            "README.rst",
+            "parse/__init__.py",
+            "tests/test_uppercase_hex.py"
+          ],
+          "diff_lines": 45,
+          "verify_phase_ms": 393614.6,
+          "verdict": "FAILED_NEW_REGRESSION",
+          "new_regressions": [
+            "tests/test_uppercase_hex.py::test_uppercase_hex_numeric_padding_and_subsequent_fields"
+          ],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": false,
+          "gate_all_green_accept": false,
+          "status": "FAILED",
+          "fail_to_pass_passed": false,
+          "pass_to_pass_broken": [],
+          "resolved": false,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": [
+            "tests/test_parse.py::test_numbers"
+          ]
+        },
+        {
+          "task_id": "real-tabulate-e6a24aa",
+          "project": "tabulate",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 110957.9,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 110658.4,
+            "llm_calls": 18,
+            "main_llm_calls": 18,
+            "input_tokens": 250179,
+            "output_tokens": 3451,
+            "total_tokens": 253630,
+            "cached_tokens": 190236,
+            "tool_calls": 35,
+            "test_runs": 5,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 3,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "README.md",
+              "tabulate/__init__.py",
+              "tests/test_pipe_escaping.py"
+            ]
+          },
+          "changed_files": [
+            "README.md",
+            "tabulate/__init__.py",
+            "tests/test_pipe_escaping.py"
+          ],
+          "diff_lines": 80,
+          "verify_phase_ms": 358427.2,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "test/test_regression.py::test_github_escape_pipe_character"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": false,
+          "pass_to_pass_broken": [],
+          "resolved": false,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": [
+            "test/test_regression.py::test_github_escape_pipe_character"
+          ]
+        },
+        {
+          "task_id": "real-tabulate-8014ec6",
+          "project": "tabulate",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 203661.8,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 144300.3,
+            "llm_calls": 26,
+            "main_llm_calls": 26,
+            "input_tokens": 336277,
+            "output_tokens": 4680,
+            "total_tokens": 340957,
+            "cached_tokens": 246945,
+            "tool_calls": 50,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 10,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "README.md",
+              "tabulate/__init__.py",
+              "tests/test_github_alignment.py"
+            ]
+          },
+          "changed_files": [
+            "README.md",
+            "tabulate/__init__.py",
+            "tests/test_github_alignment.py"
+          ],
+          "diff_lines": 84,
+          "verify_phase_ms": 321834.3,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": false,
+          "pass_to_pass_broken": [],
+          "resolved": false,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": [
+            "test/test_output.py::test_github",
+            "test/test_output.py::test_github_multiline",
+            "test/test_output.py::test_github_with_colalign",
+            "test/test_output.py::test_simple_headerless_with_sep_line_with_padding_in_tablefmt"
+          ]
+        },
+        {
+          "task_id": "real-tabulate-3aa568c",
+          "project": "tabulate",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 60891.6,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 60758.9,
+            "llm_calls": 10,
+            "main_llm_calls": 10,
+            "input_tokens": 63847,
+            "output_tokens": 1485,
+            "total_tokens": 65332,
+            "cached_tokens": 52816,
+            "tool_calls": 20,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "README.md",
+              "tabulate/__init__.py",
+              "tests/test_asciidoc_whitespace.py"
+            ]
+          },
+          "changed_files": [
+            "README.md",
+            "tabulate/__init__.py",
+            "tests/test_asciidoc_whitespace.py"
+          ],
+          "diff_lines": 46,
+          "verify_phase_ms": 399814.6,
+          "verdict": "FAILED_NEW_REGRESSION",
+          "new_regressions": [
+            "test/test_output.py::test_asciidoc",
+            "test/test_output.py::test_asciidoc_headerless"
+          ],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": false,
+          "gate_all_green_accept": false,
+          "status": "FAILED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-cachetools-ec33a65",
+          "project": "cachetools",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 224403.3,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 72550.1,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 145959,
+            "output_tokens": 2799,
+            "total_tokens": 148758,
+            "cached_tokens": 126602,
+            "tool_calls": 16,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/cachetools/__init__.py",
+              "tests/test_ttl_clock_backwards.py"
+            ]
+          },
+          "changed_files": [
+            "src/cachetools/__init__.py",
+            "tests/test_ttl_clock_backwards.py"
+          ],
+          "diff_lines": 109,
+          "verify_phase_ms": 296504.9,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": false,
+          "pass_to_pass_broken": [],
+          "resolved": false,
+          "sandbox_exit_code": 1,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": [
+            "tests/test_ttl.py::TTLCacheTest::test_ttl_timer_backwards"
+          ]
+        },
+        {
+          "task_id": "real-cachetools-e142483",
+          "project": "cachetools",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 284204.5,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 115805.7,
+            "llm_calls": 16,
+            "main_llm_calls": 16,
+            "input_tokens": 271283,
+            "output_tokens": 3871,
+            "total_tokens": 275154,
+            "cached_tokens": 247597,
+            "tool_calls": 25,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/cachetools/__init__.py",
+              "tests/test_timed_iteration_snapshot.py"
+            ]
+          },
+          "changed_files": [
+            "src/cachetools/__init__.py",
+            "tests/test_timed_iteration_snapshot.py"
+          ],
+          "diff_lines": 163,
+          "verify_phase_ms": 243560.3,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-cachetools-5af4208",
+          "project": "cachetools",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 267025.1,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 70093.6,
+            "llm_calls": 12,
+            "main_llm_calls": 12,
+            "input_tokens": 137250,
+            "output_tokens": 2215,
+            "total_tokens": 139465,
+            "cached_tokens": 121165,
+            "tool_calls": 19,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/cachetools/__init__.py",
+              "tests/test_timed_deepcopy.py"
+            ]
+          },
+          "changed_files": [
+            "src/cachetools/__init__.py",
+            "tests/test_timed_deepcopy.py"
+          ],
+          "diff_lines": 90,
+          "verify_phase_ms": 257668.3,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-tomli-e1fdb94",
+          "project": "tomli",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "status": "BUDGET_TRIPPED",
+          "error": "单任务 Token 预算不足：已用 350652 + 本次预估 51601 > 上限 400000",
+          "resolved": false,
+          "agent_phase_ms": 458006.4893999952
+        },
+        {
+          "task_id": "real-tomli-9eb2125",
+          "project": "tomli",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 460662.7,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 78939.9,
+            "llm_calls": 10,
+            "main_llm_calls": 10,
+            "input_tokens": 289274,
+            "output_tokens": 1930,
+            "total_tokens": 291204,
+            "cached_tokens": 256550,
+            "tool_calls": 20,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/tomli/_re.py",
+              "tests/test_optional_seconds.py"
+            ]
+          },
+          "changed_files": [
+            "src/tomli/_re.py",
+            "tests/test_optional_seconds.py"
+          ],
+          "diff_lines": 65,
+          "verify_phase_ms": 72586.9,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_data.py::TestData::test_valid"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        },
+        {
+          "task_id": "real-tomli-12314bd",
+          "project": "tomli",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 506791.6,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 89631.7,
+            "llm_calls": 11,
+            "main_llm_calls": 11,
+            "input_tokens": 325046,
+            "output_tokens": 1648,
+            "total_tokens": 326694,
+            "cached_tokens": 290645,
+            "tool_calls": 19,
+            "test_runs": 5,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/tomli/_parser.py",
+              "tests/test_hex_escape.py"
+            ]
+          },
+          "changed_files": [
+            "src/tomli/_parser.py",
+            "tests/test_hex_escape.py"
+          ],
+          "diff_lines": 42,
+          "verify_phase_ms": 26495.2,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_data.py::TestData::test_valid"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false,
+          "pass_to_pass_env_excluded": [],
+          "fail_to_pass_failed": []
+        }
+      ]
+    }
+  },
+  "rescored_at": "2026-12-18T06:27:25.539337+00:00",
+  "notes": [
+    "Agent 运行时 Windows 写文件会把 LF 改成 CRLF（worktree 种子、补丁落盘、git autocrlf），弄坏对换行敏感的测试数据；已修复（newline='' + core.autocrlf=false），本轮 Agent 仍是在受影响环境里跑的。",
+    "评分已用修复后的环境重新评分（--rescore，补丁取自数据库，未重跑模型）：8/22 -> 16/22。验收门禁的混淆矩阵来自原运行。",
+    "未解决 6 题：tomli-e1fdb94 超出单任务 40 万 token 预算；cachetools-ec33a65 修错；toolz-5a7e078、parse-ffad578、tabulate-e6a24aa 的 issue 没写出隐藏测试要求的具体行为（已在 real_curation.APPEND 补充）；tabulate-8014ec6 隐藏测试检查了无关格式（已剔除）。",
+    "验收拦下 3 个正确修复（sqlparse-da67ac1、tabulate-3aa568c、boltons-1c2db46）：需求改变了行为，旧测试仍断言旧行为，而 Agent 被禁止改已有测试。"
+  ]
+}

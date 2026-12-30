@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
@@ -175,6 +176,72 @@ def test_state_machine_cursor_events_budget_and_memory_rollback(tmp_path: Path) 
     assert rolled["version"] == 3
 
 
+PW = "demo-pass-123"
+PATCH = {"src/calc.py": "def clamp_non_negative(val: float) -> float:\n    return max(0.0, val)\n"}
+
+
+def _login(client: TestClient, username: str) -> dict[str, str]:
+    r = client.post("/api/v1/auth/login", json={"username": username, "password": PW, "token_in_body": True})
+    assert r.status_code == 200, r.text
+    client.cookies.clear()  # 这些测试用 Authorization 头区分身份，不用登录 Cookie
+    return {"Authorization": f"Bearer {r.json()['token']}"}
+
+
+def _bootstrap(tmp_path: Path, db_name: str, **app_kwargs: Any) -> tuple[TestClient, dict[str, dict[str, str]]]:
+    """建库、建项目并给各个角色各发一个登录令牌。"""
+    app = create_cloud_app(
+        database_url=f"sqlite:///{(tmp_path / db_name).as_posix()}",
+        workspace_root=tmp_path / f"ws_{db_name}",
+        warm_pool_size=1,
+        auto_start_sandbox_pool=True,
+        demo_password="",
+        **app_kwargs,
+    )
+    app.state.store.upsert_user("carol_owner", "carol_owner", "Carol")
+    app.state.auth.set_password("carol_owner", PW)
+    app.state.store.set_user_admin("carol_owner", True)  # 新建项目需要平台管理员
+    client = TestClient(app)
+    client.__enter__()
+    h = {"carol_owner": _login(client, "carol_owner")}
+    r = client.post(
+        "/api/v1/projects",
+        headers=h["carol_owner"],
+        json={"project_id": "proj_relay", "name": "Relay Demo", "seed_files": SAMPLE_REPO_FILES},
+    )
+    assert r.status_code == 200, r.text
+    for uid, role in [
+        ("alice_dev", "developer"),
+        ("erin_dev", "developer"),
+        ("bob_maintainer", "maintainer"),
+        ("dave_viewer", "viewer"),
+    ]:
+        r = client.post(
+            "/api/v1/projects/proj_relay/members",
+            headers=h["carol_owner"],
+            json={"user_id": uid, "username": uid, "display_name": uid, "role": role, "initial_password": PW},
+        )
+        assert r.status_code == 200, r.text
+        h[uid] = _login(client, uid)
+    return client, h
+
+
+def _offline_task(client: TestClient, headers: dict[str, str], title: str) -> dict:
+    r = client.post(
+        "/api/v1/tasks",
+        headers=headers,
+        json={
+            "project_id": "proj_relay",
+            "title": title,
+            "goal": "当输入小于 0 时返回 0.0",
+            "auto_run_phase1": True,
+            "use_live_llm": False,
+            "offline_patch_override": PATCH,
+        },
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
 def test_http_cross_user_handoff_cas_409_and_external_cwd(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -183,109 +250,152 @@ def test_http_cross_user_handoff_cas_409_and_external_cwd(
     monkeypatch.chdir(ext_cwd)
     assert PROJECT_ROOT.exists()
 
-    app = create_cloud_app(
-        database_url=f"sqlite:///{(tmp_path / 'http_relay.db').as_posix()}",
-        workspace_root=tmp_path / "http_ws",
-        warm_pool_size=1,
-        auto_start_sandbox_pool=True,
-    )
-    with TestClient(app) as client:
+    client, h = _bootstrap(tmp_path, "http_relay.db")
+    try:
         assert client.get("/api/v1/health").status_code == 200
-
-        client.post(
-            "/api/v1/projects",
-            json={
-                "project_id": "proj_relay",
-                "name": "Relay Demo",
-                "owner_id": "carol_owner",
-                "seed_files": SAMPLE_REPO_FILES,
-            },
-        )
-        for uid, role in [
-            ("alice_dev", "developer"),
-            ("bob_maintainer", "maintainer"),
-            ("dave_viewer", "viewer"),
-        ]:
-            r = client.post(
-                "/api/v1/projects/proj_relay/members",
-                json={
-                    "actor_id": "carol_owner",
-                    "user_id": uid,
-                    "username": uid,
-                    "display_name": uid,
-                    "role": role,
-                },
-            )
-            assert r.status_code == 200
 
         # viewer 发起任务被 403 拦截
         viewer_try = client.post(
             "/api/v1/tasks",
-            json={
-                "project_id": "proj_relay",
-                "creator_id": "dave_viewer",
-                "title": "越权任务",
-                "goal": "尝试越权修改",
-            },
+            headers=h["dave_viewer"],
+            json={"project_id": "proj_relay", "title": "越权任务", "goal": "尝试越权修改"},
         )
         assert viewer_try.status_code == 403
 
-        # 用户 A (alice_dev) 发起任务并自动运行至 WAITING_APPROVAL 挂起（随后离线）
-        create_res = client.post(
-            "/api/v1/tasks",
-            json={
-                "project_id": "proj_relay",
-                "creator_id": "alice_dev",
-                "title": "修复负数截断函数",
-                "goal": "当输入小于 0 时返回 0.0",
-                "auto_run_phase1": True,
-                "use_live_llm": False,
-                "offline_patch_override": {
-                    "src/calc.py": "def clamp_non_negative(val: float) -> float:\n    return max(0.0, val)\n"
-                },
-            },
-        )
-        assert create_res.status_code == 200, create_res.text
-        task_id = create_res.json()["task"]["task_id"]
-        approval_id = create_res.json()["approval"]["approval_id"]
-        assert create_res.json()["task"]["status"] == "WAITING_APPROVAL"
+        # alice_dev 发起任务并自动运行至 WAITING_APPROVAL
+        created = _offline_task(client, h["alice_dev"], "修复负数截断函数")
+        task_id = created["task"]["task_id"]
+        approval_id = created["approval"]["approval_id"]
+        assert created["task"]["status"] == "WAITING_APPROVAL"
+        assert created["task"]["creator_id"] == "alice_dev"
 
-        # developer 尝试自行点击审批被 403 RBAC 拦截
-        self_approve = client.post(
+        # 开发者在请求体里冒充维护者也没用：身份取自令牌 -> 403
+        forged = client.post(
             f"/api/v1/approvals/{approval_id}/decide",
-            json={"reviewer_id": "alice_dev", "expected_version": 1, "decision": "APPROVED"},
+            headers=h["alice_dev"],
+            json={"reviewer_id": "bob_maintainer", "expected_version": 1, "decision": "APPROVED"},
         )
-        assert self_approve.status_code == 403
+        assert forged.status_code == 403
 
-        # 用户 B (bob_maintainer) 通过游标回放完整事件流并接力批准补丁 -> 热池沙箱验收通过 -> SUCCEEDED
-        ev_res = client.get(f"/api/v1/tasks/{task_id}/events?after_seq=0")
+        ev_res = client.get(f"/api/v1/tasks/{task_id}/events?after_seq=0", headers=h["bob_maintainer"])
         assert ev_res.status_code == 200
         assert len(ev_res.json()["events"]) >= 4
 
         approve_ok = client.post(
             f"/api/v1/approvals/{approval_id}/decide",
-            json={
-                "reviewer_id": "bob_maintainer",
-                "expected_version": 1,
-                "decision": "APPROVED",
-                "comment": "LGTM, ship via warm pool",
-            },
+            headers=h["bob_maintainer"],
+            json={"expected_version": 1, "decision": "APPROVED", "comment": "LGTM, ship via warm pool"},
         )
         assert approve_ok.status_code == 200, approve_ok.text
         assert approve_ok.json()["task"]["status"] == "SUCCEEDED"
+        assert approve_ok.json()["approval"]["reviewer_id"] == "bob_maintainer"
         assert "tests/test_calc.py::test_negative_clamped" in approve_ok.json()["baseline_diff"]["fixed_failures"]
 
-        # 另一名审批人携带旧 expected_version=1 重复点击 -> 409 OptimisticLockConflict
+        # 另一名审批人携带旧 expected_version=1 重复点击 -> 409
         dup_approve = client.post(
             f"/api/v1/approvals/{approval_id}/decide",
-            json={"reviewer_id": "carol_owner", "expected_version": 1, "decision": "APPROVED"},
+            headers=h["carol_owner"],
+            json={"expected_version": 1, "decision": "APPROVED"},
         )
         assert dup_approve.status_code == 409
 
-        # 合并入 main 主干
-        merged = client.post(
-            f"/api/v1/tasks/{task_id}/merge",
-            json={"merger_id": "bob_maintainer"},
-        )
+        merged = client.post(f"/api/v1/tasks/{task_id}/merge", headers=h["bob_maintainer"], json={})
         assert merged.status_code == 200
         assert merged.json()["merge_report"]["merged"] is True
+        # 页面合并不指定分支：提醒里写的是项目主干，不是 None
+        told = [n["title"] for n in client.app.state.store.list_notifications("dave_viewer") if n["kind"] == "merged"]
+        assert told and told[0].startswith("已合并进 main：")
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_http_requires_login_membership_and_separation_of_duties(tmp_path: Path) -> None:
+    client, h = _bootstrap(tmp_path, "http_auth.db")
+    try:
+        # 没登录、伪造令牌、密码错误都进不来
+        assert client.get("/api/v1/overview?project_id=proj_relay").status_code == 401
+        forged = {"Authorization": "Bearer forged"}
+        assert client.get("/api/v1/overview?project_id=proj_relay", headers=forged).status_code == 401
+        bad = client.post("/api/v1/auth/login", json={"username": "alice_dev", "password": "wrong-pass"})
+        assert bad.status_code == 401
+
+        # 退出后令牌立即失效
+        tmp = _login(client, "dave_viewer")
+        assert client.get("/api/v1/auth/me", headers=tmp).status_code == 200
+        assert client.post("/api/v1/auth/logout", headers=tmp).status_code == 200
+        assert client.get("/api/v1/auth/me", headers=tmp).status_code == 401
+
+        # 不是项目成员：能登录，但看不到项目和任务
+        client.app.state.store.upsert_user("outsider", "outsider", "Outsider")
+        client.app.state.auth.set_password("outsider", PW)
+        out = _login(client, "outsider")
+        assert client.get("/api/v1/overview?project_id=proj_relay", headers=out).status_code == 403
+        me = client.get("/api/v1/overview?project_id=proj_relay", headers=h["dave_viewer"]).json()["me"]
+        assert me["user_id"] == "dave_viewer" and me["role"] == "viewer"
+
+        # 维护者自己发起的任务，不能自己批准；换另一位维护者（所有者）可以
+        own = _offline_task(client, h["bob_maintainer"], "维护者自己的任务")
+        aid = own["approval"]["approval_id"]
+        tid = own["task"]["task_id"]
+        assert client.get(f"/api/v1/tasks/{tid}", headers=out).status_code == 403
+        selfie = client.post(
+            f"/api/v1/approvals/{aid}/decide",
+            headers=h["bob_maintainer"],
+            json={"expected_version": 1, "decision": "APPROVED"},
+        )
+        assert selfie.status_code == 403
+        assert "不能批准自己" in selfie.json()["detail"]
+
+        # 只有发起人和维护者能给任务的 Agent 下指令；其他开发者、只读成员不行
+        other_dev = client.post(f"/api/v1/tasks/{tid}/messages", headers=h["erin_dev"], json={"content": "改个名字"})
+        assert other_dev.status_code == 403
+        viewer_msg = client.post(
+            f"/api/v1/tasks/{tid}/messages", headers=h["dave_viewer"], json={"content": "改个名字"}
+        )
+        assert viewer_msg.status_code == 403
+
+        ok = client.post(
+            f"/api/v1/approvals/{aid}/decide",
+            headers=h["carol_owner"],
+            json={"expected_version": 1, "decision": "APPROVED"},
+        )
+        assert ok.status_code == 200, ok.text
+
+        # 自己提交的团队规范不能自己发布
+        mem = client.post(
+            "/api/v1/memories",
+            headers=h["bob_maintainer"],
+            json={
+                "project_id": "proj_relay",
+                "tier": "project_shared",
+                "title": "金额两位小数",
+                "content": "出口处 round 到两位",
+            },
+        )
+        assert mem.status_code == 200, mem.text
+        assert mem.json()["author_id"] == "bob_maintainer"
+        own_review = client.post(
+            f"/api/v1/memories/{mem.json()['memory_id']}/review",
+            headers=h["bob_maintainer"],
+            json={"expected_version": mem.json()["version"], "action": "approve"},
+        )
+        assert own_review.status_code == 403
+    finally:
+        client.__exit__(None, None, None)
+
+
+def test_login_locks_after_repeated_failures(tmp_path: Path) -> None:
+    from bit_agent.cloud.auth import AuthError, AuthService
+
+    store = CloudStore(database_url=f"sqlite:///{(tmp_path / 'lock.db').as_posix()}")
+    store.upsert_user("u1", "u1", "U1")
+    svc = AuthService(store)
+    svc.set_password("u1", PW)
+    for _ in range(5):
+        with pytest.raises(AuthError):
+            svc.login("u1", "nope-nope")
+    with pytest.raises(AuthError) as exc:
+        svc.login("u1", PW)  # 已锁定，正确密码也要等
+    assert exc.value.status == 429
+    stored = store.get_password_hash("u1")
+    assert stored and PW not in stored and stored.startswith("pbkdf2_sha256$")

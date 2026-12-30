@@ -10,11 +10,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import secrets
 import hashlib
 import hmac
 import json
 import os
+import secrets
 import time
 from typing import Literal
 import base64
@@ -22,6 +22,9 @@ import base64
 from bit_agent.cloud.paths import load_cloud_env
 
 load_cloud_env()
+
+# 没配置密钥时只在本进程内有效，避免用代码里写死的值签名
+_LOCAL_SIGNING_SECRET = secrets.token_bytes(32)
 
 ProjectRole = Literal["owner", "maintainer", "developer", "viewer"]
 
@@ -37,12 +40,15 @@ ACTION_MIN_ROLE: dict[str, ProjectRole] = {
     "task:read": "viewer",
     "task:create": "developer",
     "task:cancel": "developer",
+    # 把活派给别人、改派：带队的人才行；开发者只能给自己建任务
+    "task:assign": "maintainer",
     "memory:create_draft": "developer",
     "patch:approve": "maintainer",
     "patch:reject": "maintainer",
     "branch:merge": "maintainer",
     "memory:approve_shared": "maintainer",
     "memory:rollback_shared": "maintainer",
+    "project:audit_read": "maintainer",
     "project:manage_members": "owner",
     "project:manage_budget": "owner",
 }
@@ -80,9 +86,6 @@ class ScopedIdentityClaims:
     role: ProjectRole
     issued_at: int
     expires_at: int
-
-
-_LOCAL_SIGNING_SECRET = secrets.token_bytes(32)
 
 
 def _signing_secret() -> bytes:

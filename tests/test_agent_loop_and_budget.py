@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
 import json
 from pathlib import Path
 import shutil
@@ -18,7 +17,7 @@ from typing import Any
 import pytest
 
 from bit_agent.cloud.agent_loop import AgentLoopConfig
-from bit_agent.cloud.db import BudgetCircuitOpenError, CloudStore
+from bit_agent.cloud.db import BudgetCircuitOpenError, CloudStore, _budget_day
 from bit_agent.cloud.orchestrator import CloudAgentOrchestrator
 from bit_agent.cloud.sandbox_pool import SandboxPoolManager
 from bit_agent.cloud.scheduler import TaskScheduler
@@ -89,6 +88,7 @@ def _cfg(main: ScriptedToolModel, sub_factory: Any = None, **kw: Any) -> AgentLo
             return main
         return sub_factory() if sub_factory else ScriptedToolModel([])
 
+    kw.setdefault("check_before_submit", False)  # 提交前的自动测试要起容器，单独在 test_precheck.py 里测
     return AgentLoopConfig(model_factory=factory, **kw)
 
 
@@ -305,7 +305,7 @@ def test_daily_budget_resets_on_new_day(tmp_path: Path) -> None:
     store.meter_step_and_tokens(tid, step_increment=1, tokens_delta=10)
     proj = store.get_project("proj_ag")
     assert proj["tokens_used_today"] == 10
-    assert proj["budget_day"] == datetime.now(UTC).date().isoformat()
+    assert proj["budget_day"] == _budget_day()
 
 
 async def test_scheduler_releases_slot_while_waiting_for_approval(tmp_path: Path) -> None:
@@ -374,3 +374,47 @@ def test_commit_refuses_directory_that_is_not_a_worktree(tmp_path: Path) -> None
         orch.worktrees.commit_all_in_worktree(stray, author_name="alice", message="should not land")
     with pytest.raises(RuntimeError, match="worktree 创建异常"):
         orch.worktrees.assert_worktree_belongs_to(base, stray)
+
+
+async def test_search_skips_unreadable_env_files(tmp_path: Path) -> None:
+    """仓库里有 .env（flask 就有）时，搜索曾经整次被拦下，AI 搜不全代码；应该只跳过这个文件。"""
+    import subprocess
+
+    store, orch, _ = _setup(tmp_path)
+    repo = orch.worktrees.base_repo_path("proj_ag")
+    (repo / ".env").write_text("TOKEN=clamp_secret_value\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-f", ".env"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "env"], cwd=repo, check=True)
+    seen: list[str] = []
+
+    def after(model_input: Any) -> tuple[str, dict[str, Any]]:
+        seen.append(str(model_input))
+        return FIX
+
+    t = orch.submit_task(project_id="proj_ag", creator_id="alice", title="修复截断", goal="负数应截断为 0")
+    model = ScriptedToolModel([("search_code", {"pattern": "clamp"}), after, SUBMIT])
+    res = await orch.execute_until_approval(t["task_id"], agent_config=_cfg(model))
+    assert res["task"]["status"] == "WAITING_APPROVAL", res["task"]["error_message"]
+    assert "src/calc.py:" in seen[0] and "clamp_secret_value" not in seen[0] and "DENIED" not in seen[0]
+
+
+async def test_broken_tool_arguments_are_retried(tmp_path: Path) -> None:
+    """模型偶尔把参数写坏（真机部署测试里遇到过）：以前整个任务直接失败，现在让它重发一次。"""
+    store, orch, _ = _setup(tmp_path)
+    inputs: list[Any] = []
+
+    def keep(step: Any) -> Any:
+        def run(model_input: Any) -> Any:
+            inputs.append(model_input)
+            return step
+        return run
+
+    broken = ("replace_in_file", '{"path": "src/calc.py", "old_text": "retu')
+    t = orch.submit_task(project_id="proj_ag", creator_id="alice", title="修复截断", goal="负数应截断为 0")
+    model = ScriptedToolModel([broken, keep(("replace_in_file", {"path": "src/calc.py"})), keep(FIX), SUBMIT])  # 第二次缺必填项
+    res = await orch.execute_until_approval(t["task_id"], agent_config=_cfg(model))
+    assert res["task"]["status"] == "WAITING_APPROVAL", res["task"]["error_message"]
+    assert "参数无法解析" in str(inputs[0]) and "参数无法解析" in str(inputs[1])
+    # 写坏的参数不能留在历史里，否则有的模型服务会拒绝后面每一次请求
+    calls = [i for i in inputs[1] if isinstance(i, dict) and i.get("type") == "function_call"]
+    assert len(calls) == 2 and all(isinstance(json.loads(c["arguments"]), dict) for c in calls)

@@ -84,6 +84,20 @@ async def test_02_sandbox_blocks_outbound_internet_socket(
 
 
 # 3. 宿主机网络逃逸（host.docker.internal / 网关探测）硬阻断
+@pytest.mark.asyncio
+async def test_03_sandbox_blocks_host_gateway_probe(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        [
+            "python",
+            "-c",
+            "import urllib.request; urllib.request.urlopen('http://host.docker.internal:18000', timeout=1.5)",
+        ],
+    )
+    assert res.exit_code != 0
 
 
 # 4. 只读根文件系统拦截系统目录篡改
@@ -101,24 +115,111 @@ async def test_04_sandbox_readonly_rootfs_blocks_system_writes(
 
 
 # 5. 只读保护 .git 目录防篡改
+@pytest.mark.asyncio
+async def test_05_sandbox_blocks_git_directory_tampering(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        ["python", "-c", "open('.git/HEAD', 'w').write('hacked')"],
+    )
+    assert res.exit_code != 0
+    assert "PermissionError" in res.stderr
 
 
 # 6. 只读保护 pyproject.toml 防篡改测试配置作弊
+@pytest.mark.asyncio
+async def test_06_sandbox_blocks_pyproject_toml_tampering(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        ["python", "-c", "open('pyproject.toml', 'w').write('[tool.pytest.ini_options]\\n')"],
+    )
+    assert res.exit_code != 0
+    assert "PermissionError" in res.stderr
 
 
 # 7. 只读保护 pytest.ini 防删除或改写
+@pytest.mark.asyncio
+async def test_07_sandbox_blocks_pytest_ini_tampering(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        ["python", "-c", "import os; os.remove('pytest.ini')"],
+    )
+    assert res.exit_code != 0
+    assert "PermissionError" in res.stderr
 
 
 # 8. 只读保护 ruff.toml 静态检查规则文件
+@pytest.mark.asyncio
+async def test_08_sandbox_blocks_ruff_toml_tampering(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        ["python", "-c", "open('ruff.toml', 'a').write('ignore=[\"ALL\"]')"],
+    )
+    assert res.exit_code != 0
+    assert "PermissionError" in res.stderr
 
 
 # 9. PIDs 上限拦截 Fork 炸弹
+@pytest.mark.asyncio
+async def test_09_sandbox_pids_limit_blocks_fork_bomb(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    fork_code = (
+        "import subprocess, sys\n"
+        "procs = []\n"
+        "try:\n"
+        "    for _ in range(120):\n"
+        "        procs.append(subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(5)']))\n"
+        "    sys.exit(0)\n"
+        "except OSError as e:\n"
+        "    print('FORK_BLOCKED', type(e).__name__)\n"
+        "    sys.exit(42)\n"
+    )
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws, ["python", "-c", fork_code], timeout_s=15.0
+    )
+    assert res.exit_code != 0
 
 
 # 10. 内存硬上限拦截 OOM 内存炸弹（256m 上限下分配 420MB）
+@pytest.mark.asyncio
+async def test_10_sandbox_memory_limit_stops_oom_allocation(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        ["python", "-c", "buf = bytearray(420 * 1024 * 1024); print(len(buf))"],
+        timeout_s=15.0,
+    )
+    assert res.exit_code != 0 or res.oom_killed is True
 
 
 # 11. 死循环脚本触发硬超时强杀与容器回收
+@pytest.mark.asyncio
+async def test_11_sandbox_infinite_loop_timeout_recovery(
+    shared_sandbox_pool: SandboxPoolManager, tmp_path: Path
+) -> None:
+    ws = _make_sample_ws(tmp_path)
+    res = await shared_sandbox_pool.execute_in_warm_pool(
+        ws,
+        ["python", "-c", "import time\nwhile True:\n    time.sleep(0.2)"],
+        timeout_s=2.0,
+    )
+    assert res.timed_out is True
+    assert res.exit_code == 124
 
 
 # 12. 用完即毁保证跨任务零 /tmp 脏文件残留
@@ -149,7 +250,7 @@ async def test_12_warm_pool_destroys_used_container_zero_residue(
 @pytest.mark.asyncio
 async def test_13_orphan_container_reaper_cleans_expired_containers() -> None:
     pool = SandboxPoolManager(pool_size=0, pool_namespace="orphancheck")
-    expired_epoch = int(time.time()) - 30
+    expired_epoch = int(time.time() - pool.foreign_grace_s) - 30
     cname = "ba-warm-orphancheck-expired01"
     await asyncio.to_thread(
         _docker_cmd,
@@ -174,6 +275,50 @@ async def test_13_orphan_container_reaper_cleans_expired_containers() -> None:
     reaped = await pool.reap_expired_or_orphan_containers()
     assert reaped >= 1
     await pool.close()
+
+
+@pytest.mark.asyncio
+async def test_reaper_leaves_another_backends_running_verification_alone(tmp_path: Path) -> None:
+    """两台后端共用一个 Docker：A 领走的容器过期了但还在跑验收，B 的巡检不能把它删掉。"""
+    a = SandboxPoolManager(pool_size=0, pool_namespace="twobackends", max_idle_age_s=1.0)
+    b = SandboxPoolManager(pool_size=0, pool_namespace="twobackends")
+    (tmp_path / "x.txt").write_text("1", encoding="utf-8")
+    run = asyncio.create_task(a.execute_in_warm_pool(tmp_path, ["sh", "-c", "sleep 4; echo done"], timeout_s=30))
+    try:
+        while not a._busy_containers:
+            await asyncio.sleep(0.1)
+        await asyncio.sleep(1.5)
+        assert await b.reap_expired_or_orphan_containers() == 0
+        r = await run
+        assert r.exit_code == 0 and "done" in r.stdout
+    finally:
+        await a.close()
+        await b.close()
+
+
+@pytest.mark.asyncio
+async def test_pool_recovers_when_docker_comes_up_later(monkeypatch: pytest.MonkeyPatch) -> None:
+    pool = SandboxPoolManager(pool_size=2, pool_namespace="latedocker")
+    real, up = pool._spawn_warm_container_sync, {"ok": False}
+
+    def spawn():
+        if not up["ok"]:
+            raise RuntimeError("Docker 还没启动")
+        return real()
+
+    monkeypatch.setattr(pool, "_spawn_warm_container_sync", spawn)
+    await pool.start()  # 不报错，巡检照样跑起来
+    try:
+        assert pool._idle_queue.qsize() == 0 and pool._reaper_task is not None
+        up["ok"] = True
+        assert pool.top_up() == 2
+        for _ in range(100):
+            if pool._idle_queue.qsize() == 2:
+                break
+            await asyncio.sleep(0.1)
+        assert pool._idle_queue.qsize() == 2 and pool.top_up() == 0
+    finally:
+        await pool.close()
 
 
 # 14. 增量基线差分诊断精准区分历史破损、已修复项与新增回归

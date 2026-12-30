@@ -25,3 +25,12 @@ apps/cloud-web/dist/
 Thumbs.db
 .vscode/
 .claude/
+*.egg-info/
+
+# 压测运行数据
+loadtest/.run/
+
+# 部署配置和备份
+deploy/.env
+deploy/.env.tmp
+deploy/backups/

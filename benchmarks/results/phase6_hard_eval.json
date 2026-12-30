@@ -1,0 +1,767 @@
+{
+  "benchmark": "phase6_hard_eval_15_tasks",
+  "suite": "hard",
+  "measured_at": "2026-12-17T04:57:01.578452+00:00",
+  "llm_model": "gpt-6.1-terra",
+  "database_engine": "postgresql",
+  "task_count": 15,
+  "projects": [
+    "booking",
+    "inventory",
+    "ledger"
+  ],
+  "tasks_with_pre_existing_failure": 5,
+  "scheduler_slots": 4,
+  "method": "每个任务：小型 Python 项目 + 注入缺陷 + 问题描述；Agent 只能看到可见测试；评分放入隐藏 FAIL_TO_PASS 测试，resolved = 隐藏测试全过且原有可见测试不回归。",
+  "configs": {
+    "no_subagents": {
+      "summary": {
+        "tasks": 15,
+        "resolved": 15,
+        "resolve_rate": 1.0,
+        "submitted": 15,
+        "resolved_in_legacy_projects": "5/5",
+        "status_counts": {
+          "SUCCEEDED": 15
+        },
+        "tokens_total": 447524,
+        "tokens_mean": 29834.9,
+        "tokens_median": 30879,
+        "prompt_cache_hit_ratio": 0.0,
+        "agent_phase_ms_mean": 82429.4,
+        "agent_phase_ms_median": 75688.9,
+        "main_llm_calls_mean": 7.33,
+        "tool_calls_mean": 13.87,
+        "test_runs_mean": 3,
+        "tasks_using_subagents": 0,
+        "subagent_runs_total": 0,
+        "denied_tool_calls_total": 0,
+        "gate_baseline_diff": {
+          "accept_resolved": 15,
+          "accept_unresolved": 0,
+          "reject_resolved": 0,
+          "reject_unresolved": 0
+        },
+        "gate_all_green": {
+          "accept_resolved": 10,
+          "accept_unresolved": 0,
+          "reject_resolved": 5,
+          "reject_unresolved": 0
+        }
+      },
+      "scheduler": {
+        "slots": 4,
+        "peak_busy_slots": 4,
+        "busy_slot_seconds": 584.46,
+        "wall_seconds": 160.09,
+        "slot_utilization": 0.9127,
+        "agent_queue_wait_ms": {
+          "count": 15,
+          "p50": 34613.06,
+          "p95": 98239.93,
+          "max": 99603.97
+        },
+        "verify_queue_wait_ms": {
+          "count": 15,
+          "p50": 57784.9,
+          "p95": 98797.85,
+          "max": 100823.68
+        }
+      },
+      "wall_seconds": 162.1,
+      "records": [
+        {
+          "task_id": "inventory-allocate_leaks_reservation",
+          "project": "inventory",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 36129.5,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 36045.3,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 23161,
+            "output_tokens": 1273,
+            "total_tokens": 24434,
+            "cached_tokens": 0,
+            "tool_calls": 10,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/inventory/orders.py",
+              "tests/test_allocate_atomicity.py"
+            ]
+          },
+          "changed_files": [
+            "src/inventory/orders.py",
+            "tests/test_allocate_atomicity.py"
+          ],
+          "diff_lines": 52,
+          "verify_phase_ms": 96062.1,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "inventory-average_cost_wrong",
+          "project": "inventory",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 67878.1,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 33185.4,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 25931,
+            "output_tokens": 1116,
+            "total_tokens": 27047,
+            "cached_tokens": 0,
+            "tool_calls": 13,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/inventory/costing.py",
+              "tests/test_weighted_cost_regression.py"
+            ]
+          },
+          "changed_files": [
+            "src/inventory/costing.py",
+            "tests/test_weighted_cost_regression.py"
+          ],
+          "diff_lines": 38,
+          "verify_phase_ms": 65623.5,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "inventory-reservations_ignored",
+          "project": "inventory",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 29753.5,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 29594.1,
+            "llm_calls": 6,
+            "main_llm_calls": 6,
+            "input_tokens": 21090,
+            "output_tokens": 1022,
+            "total_tokens": 22112,
+            "cached_tokens": 0,
+            "tool_calls": 12,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/inventory/reports.py",
+              "src/inventory/stock.py",
+              "tests/test_reservation_regressions.py"
+            ]
+          },
+          "changed_files": [
+            "src/inventory/reports.py",
+            "src/inventory/stock.py",
+            "tests/test_reservation_regressions.py"
+          ],
+          "diff_lines": 46,
+          "verify_phase_ms": 100458.1,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "inventory-feature_receive_by_box",
+          "project": "inventory",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 36139.2,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 36053.5,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 30232,
+            "output_tokens": 1392,
+            "total_tokens": 31624,
+            "cached_tokens": 0,
+            "tool_calls": 12,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/inventory/stock.py",
+              "tests/test_receive_units.py"
+            ]
+          },
+          "changed_files": [
+            "src/inventory/stock.py",
+            "tests/test_receive_units.py"
+          ],
+          "diff_lines": 68,
+          "verify_phase_ms": 95163.0,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "inventory-reorder_boundary",
+          "project": "inventory",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 25256.3,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 25167.8,
+            "llm_calls": 6,
+            "main_llm_calls": 6,
+            "input_tokens": 15896,
+            "output_tokens": 560,
+            "total_tokens": 16456,
+            "cached_tokens": 0,
+            "tool_calls": 9,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/inventory/reports.py",
+              "tests/test_reorder_boundary.py"
+            ]
+          },
+          "changed_files": [
+            "src/inventory/reports.py",
+            "tests/test_reorder_boundary.py"
+          ],
+          "diff_lines": 19,
+          "verify_phase_ms": 102373.7,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "booking-back_to_back_conflict",
+          "project": "booking",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 67690.2,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 33476.5,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 29838,
+            "output_tokens": 1041,
+            "total_tokens": 30879,
+            "cached_tokens": 0,
+            "tool_calls": 14,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/booking/timeutil.py",
+              "tests/test_booking_boundaries.py"
+            ]
+          },
+          "changed_files": [
+            "src/booking/timeutil.py",
+            "tests/test_booking_boundaries.py"
+          ],
+          "diff_lines": 41,
+          "verify_phase_ms": 65444.4,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "booking-weekly_partial_booking",
+          "project": "booking",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 75688.9,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 47958.9,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 29995,
+            "output_tokens": 2047,
+            "total_tokens": 32042,
+            "cached_tokens": 0,
+            "tool_calls": 14,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/booking/recurring.py",
+              "tests/test_weekly_atomicity.py"
+            ]
+          },
+          "changed_files": [
+            "src/booking/recurring.py",
+            "tests/test_weekly_atomicity.py"
+          ],
+          "diff_lines": 77,
+          "verify_phase_ms": 60085.3,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "booking-search_misses_long_meetings",
+          "project": "booking",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 101349.2,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 34647.7,
+            "llm_calls": 8,
+            "main_llm_calls": 8,
+            "input_tokens": 32315,
+            "output_tokens": 1009,
+            "total_tokens": 33324,
+            "cached_tokens": 0,
+            "tool_calls": 14,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/booking/search.py",
+              "tests/test_search_overlap_regression.py"
+            ]
+          },
+          "changed_files": [
+            "src/booking/search.py",
+            "tests/test_search_overlap_regression.py"
+          ],
+          "diff_lines": 36,
+          "verify_phase_ms": 35625.7,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "booking-feature_daily_limit",
+          "project": "booking",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 65311.3,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 40760.6,
+            "llm_calls": 9,
+            "main_llm_calls": 9,
+            "input_tokens": 39336,
+            "output_tokens": 1540,
+            "total_tokens": 40876,
+            "cached_tokens": 0,
+            "tool_calls": 16,
+            "test_runs": 2,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/booking/recurring.py",
+              "src/booking/service.py",
+              "tests/test_daily_limit.py"
+            ]
+          },
+          "changed_files": [
+            "src/booking/recurring.py",
+            "src/booking/service.py",
+            "tests/test_daily_limit.py"
+          ],
+          "diff_lines": 55,
+          "verify_phase_ms": 66895.0,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "booking-cancel_permission_inverted",
+          "project": "booking",
+          "has_legacy_failure": false,
+          "config": "no_subagents",
+          "agent_phase_ms": 127213.2,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 28840.4,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 23411,
+            "output_tokens": 774,
+            "total_tokens": 24185,
+            "cached_tokens": 0,
+            "tool_calls": 12,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/booking/service.py",
+              "tests/test_cancel_permissions.py"
+            ]
+          },
+          "changed_files": [
+            "src/booking/service.py",
+            "tests/test_cancel_permissions.py"
+          ],
+          "diff_lines": 33,
+          "verify_phase_ms": 9575.9,
+          "verdict": "PASSED",
+          "new_regressions": [],
+          "pre_existing_failures": [],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": true,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 0,
+          "timed_out": false
+        },
+        {
+          "task_id": "ledger-split_loses_cents",
+          "project": "ledger",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 99953.0,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 36029.5,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 29802,
+            "output_tokens": 1393,
+            "total_tokens": 31195,
+            "cached_tokens": 0,
+            "tool_calls": 17,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/ledger/split.py",
+              "tests/test_split_conservation_regression.py"
+            ]
+          },
+          "changed_files": [
+            "src/ledger/split.py",
+            "tests/test_split_conservation_regression.py"
+          ],
+          "diff_lines": 45,
+          "verify_phase_ms": 35645.2,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_legacy_report.py::test_negative_amount_uses_parentheses"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false
+        },
+        {
+          "task_id": "ledger-zero_transfers",
+          "project": "ledger",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 131649.4,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 36113.2,
+            "llm_calls": 8,
+            "main_llm_calls": 8,
+            "input_tokens": 23458,
+            "output_tokens": 988,
+            "total_tokens": 24446,
+            "cached_tokens": 0,
+            "tool_calls": 11,
+            "test_runs": 3,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/ledger/settle.py",
+              "tests/test_settle_order_and_zero.py"
+            ]
+          },
+          "changed_files": [
+            "src/ledger/settle.py",
+            "tests/test_settle_order_and_zero.py"
+          ],
+          "diff_lines": 33,
+          "verify_phase_ms": 7929.3,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_legacy_report.py::test_negative_amount_uses_parentheses"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false
+        },
+        {
+          "task_id": "ledger-import_quoted_amounts",
+          "project": "ledger",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 122834.0,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 49179.2,
+            "llm_calls": 8,
+            "main_llm_calls": 8,
+            "input_tokens": 30985,
+            "output_tokens": 1569,
+            "total_tokens": 32554,
+            "cached_tokens": 0,
+            "tool_calls": 16,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/ledger/importer.py",
+              "tests/test_import_quoted_amounts.py"
+            ]
+          },
+          "changed_files": [
+            "src/ledger/importer.py",
+            "tests/test_import_quoted_amounts.py"
+          ],
+          "diff_lines": 43,
+          "verify_phase_ms": 14399.5,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_legacy_report.py::test_negative_amount_uses_parentheses"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false
+        },
+        {
+          "task_id": "ledger-feature_weighted_split",
+          "project": "ledger",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 153512.5,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 53826.4,
+            "llm_calls": 9,
+            "main_llm_calls": 9,
+            "input_tokens": 50121,
+            "output_tokens": 2244,
+            "total_tokens": 52365,
+            "cached_tokens": 0,
+            "tool_calls": 24,
+            "test_runs": 6,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/ledger/groups.py",
+              "src/ledger/split.py",
+              "tests/test_weighted_split.py"
+            ]
+          },
+          "changed_files": [
+            "src/ledger/groups.py",
+            "src/ledger/split.py",
+            "tests/test_weighted_split.py"
+          ],
+          "diff_lines": 70,
+          "verify_phase_ms": 1288.4,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_legacy_report.py::test_negative_amount_uses_parentheses"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false
+        },
+        {
+          "task_id": "ledger-fx_rounding",
+          "project": "ledger",
+          "has_legacy_failure": true,
+          "config": "no_subagents",
+          "agent_phase_ms": 96083.0,
+          "agent_metrics": {
+            "submitted": true,
+            "stop_reason": "submitted",
+            "duration_ms": 29147.6,
+            "llm_calls": 7,
+            "main_llm_calls": 7,
+            "input_tokens": 23099,
+            "output_tokens": 886,
+            "total_tokens": 23985,
+            "cached_tokens": 0,
+            "tool_calls": 14,
+            "test_runs": 4,
+            "subagent_runs": 0,
+            "subagent_peak_concurrency": 0,
+            "compactions": 0,
+            "denied_tool_calls": 0,
+            "changed_files": [
+              "src/ledger/fx.py",
+              "tests/test_fx_rounding.py"
+            ]
+          },
+          "changed_files": [
+            "src/ledger/fx.py",
+            "tests/test_fx_rounding.py"
+          ],
+          "diff_lines": 21,
+          "verify_phase_ms": 38688.9,
+          "verdict": "PASSED_WITH_PRE_EXISTING",
+          "new_regressions": [],
+          "pre_existing_failures": [
+            "tests/test_legacy_report.py::test_negative_amount_uses_parentheses"
+          ],
+          "gate_baseline_diff_accept": true,
+          "gate_all_green_accept": false,
+          "status": "SUCCEEDED",
+          "fail_to_pass_passed": true,
+          "pass_to_pass_broken": [],
+          "resolved": true,
+          "sandbox_exit_code": 1,
+          "timed_out": false
+        }
+      ]
+    }
+  }
+}

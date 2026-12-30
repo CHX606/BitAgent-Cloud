@@ -1,0 +1,178 @@
+/* 需求页：列表、详情、拆解编辑。类名统一 rq- 开头（req- 已被审批进度占用） */
+
+.rq-list,
+.rq-items,
+.rq-comments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rq-list {
+  border-top: 1px solid var(--line);
+}
+.rq-list > li {
+  border-bottom: 1px solid var(--line);
+}
+.rq-row {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.rq-row:hover {
+  background: var(--hover);
+}
+.rq-row.dim .rq-row-title {
+  color: var(--ink-3);
+}
+.rq-row-title {
+  min-width: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.rq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.rq-meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rq-detail {
+  max-width: 820px;
+}
+.rq-head {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.rq-head h1 {
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rq-back {
+  justify-self: start;
+  margin-left: -14px;
+}
+.rq-body {
+  color: var(--ink);
+  line-height: 1.75;
+}
+.rq-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--side);
+  overflow-wrap: anywhere;
+}
+.rq-hint {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.rq-comments {
+  display: grid;
+  gap: 14px;
+}
+.rq-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.rq-actions,
+.rq-confirm,
+.rq-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.rq-end {
+  justify-content: flex-end;
+}
+.rq-confirm {
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+}
+.rq-confirm > span {
+  flex: 1 1 260px;
+}
+.rq-fields {
+  gap: 10px 16px;
+  font-size: 13.5px;
+}
+.rq-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rq-fields input[type='date'] {
+  height: 32px;
+  padding: 0 8px;
+}
+/* 前面还有“负责人”三个字占位，菜单收窄一点，手机上才不会伸出屏幕 */
+.rq-fields .picker-menu {
+  max-width: min(240px, 62vw);
+}
+
+.rq-items {
+  display: grid;
+  gap: 12px;
+}
+.rq-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--side);
+}
+.rq-item fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rq-item textarea,
+.rq-detail .field textarea {
+  width: 100%;
+}
+.rq-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rq-item-head input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 550;
+}
+.rq-item-title {
+  overflow-wrap: anywhere;
+}
+.rq-dep {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.check.rq-dep input[type='checkbox'] {
+  margin-top: 3px;
+}

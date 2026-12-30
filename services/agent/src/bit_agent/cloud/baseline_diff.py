@@ -42,6 +42,8 @@ class BaselineDiffReport:
     new_regressions: list[str] = field(default_factory=list)
     baseline_duration_ms: float = 0.0
     patched_duration_ms: float = 0.0
+    # 没通过时补丁分支的报错输出摘录（审批人和发起人要知道“为什么失败”，不只是失败用例名）
+    failure_output: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -65,6 +67,23 @@ def extract_pytest_nodes(stdout: str, stderr: str = "") -> tuple[set[str], set[s
     return passed, failed
 
 
+_FAILURE_HEADERS = re.compile(r"^=+ (FAILURES|ERRORS) =+$", re.MULTILINE)
+
+
+def failure_excerpt(stdout: str, stderr: str = "", *, limit: int = 6000) -> str:
+    """测试失败时给人看的那一段输出：pytest 从 FAILURES / ERRORS 段开始，其他命令取末尾。"""
+    text = f"{stdout}\n{stderr}".strip()
+    if not text:
+        return ""
+    m = _FAILURE_HEADERS.search(text)
+    if m:
+        text = text[m.start():]
+    if len(text) <= limit:
+        return text
+    head = int(limit * 0.7)
+    return text[:head] + "\n…（中间省略）…\n" + text[-(limit - head):]
+
+
 def diagnose_incremental_baseline(
     *,
     command: list[str],
@@ -83,6 +102,7 @@ def diagnose_incremental_baseline(
             patched_exit_code=int(patched_run.get("exit_code", -1)),
             baseline_duration_ms=float(baseline_run.get("duration_ms", 0.0)),
             patched_duration_ms=float(patched_run.get("duration_ms", 0.0)),
+            failure_output=failure_excerpt(str(patched_run.get("stdout", "")), str(patched_run.get("stderr", ""))),
         )
 
     base_pass, base_fail = extract_pytest_nodes(
@@ -141,4 +161,8 @@ def diagnose_incremental_baseline(
         new_regressions=new_reg,
         baseline_duration_ms=float(baseline_run.get("duration_ms", 0.0)),
         patched_duration_ms=float(patched_run.get("duration_ms", 0.0)),
+        failure_output=(
+            "" if verdict == "PASSED"
+            else failure_excerpt(str(patched_run.get("stdout", "")), str(patched_run.get("stderr", "")))
+        ),
     )

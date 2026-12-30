@@ -69,7 +69,7 @@ class ScriptedToolModel(Model):
             name, args = step(input) if callable(step) else step
             output: list[Any] = [
                 ResponseFunctionToolCall(
-                    arguments=json.dumps(args, ensure_ascii=False),
+                    arguments=args if isinstance(args, str) else json.dumps(args, ensure_ascii=False),  # 字符串原样发出，用来模拟写坏的参数
                     call_id=f"call_{secrets.token_hex(6)}",
                     name=name,
                     type="function_call",

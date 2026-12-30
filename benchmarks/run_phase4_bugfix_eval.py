@@ -42,11 +42,18 @@ from bit_agent.cloud.scheduler import TaskScheduler
 from bit_agent.cloud.worktree import GitWorktreeManager, force_rmtree
 from benchmarks.bugfix_eval.projects_a import PROJECTS_A
 from benchmarks.bugfix_eval.projects_b import PROJECTS_B
+from benchmarks.bugfix_eval.projects_hard import PROJECTS_HARD
 
 load_cloud_env()
 
 RESULTS_PATH = PROJECT_ROOT / "benchmarks" / "results" / "phase4_bugfix_eval.json"
+HARD_RESULTS_PATH = PROJECT_ROOT / "benchmarks" / "results" / "phase6_hard_eval.json"
+REAL_RESULTS_PATH = PROJECT_ROOT / "benchmarks" / "results" / "phase7_real_repo_eval.json"
+REAL_TASKS_PATH = PROJECT_ROOT / "benchmarks" / "bugfix_eval" / "real_tasks.json"
+SUITES = {"classic": {**PROJECTS_A, **PROJECTS_B}, "hard": PROJECTS_HARD, "real": {}}
 PYTEST_V = ["pytest", "-v", "-p", "no:cacheprovider"]
+# 真实仓库：忽略仓库自带的 addopts（覆盖率等插件沙箱里没有），与挑题时一致
+PYTEST_V_REAL = ["python", "-m", "pytest", "-v", "-p", "no:cacheprovider", "-o", "addopts="]
 CONFIGS = {
     "no_subagents": {"subagent_mode": "off"},
     "optional_subagents": {"subagent_mode": "optional"},
@@ -67,11 +74,56 @@ class BugTask:
     fail_to_pass: list[str] | None = None
     pass_to_pass: list[str] | None = None
     legacy_failing: list[str] | None = None
+    # 真实仓库题：隐藏测试可能是多个文件（覆盖同路径的可见测试），F2P/P2P 在挑题时已在沙箱里算好
+    hidden_files: dict[str, str] | None = None
+    precomputed: bool = False
+
+    @property
+    def hidden(self) -> dict[str, str]:
+        return self.hidden_files if self.hidden_files is not None else {self.hidden_path: self.hidden_content}
+
+    @property
+    def pytest_cmd(self) -> list[str]:
+        return PYTEST_V_REAL if self.precomputed else PYTEST_V
 
 
-def build_tasks() -> list[BugTask]:
+def build_real_tasks() -> list[BugTask]:
+    """从 real_tasks.json 还原题目：父版本整棵树是有 bug 的代码，修复提交里的测试文件是隐藏测试。"""
+    from benchmarks.bugfix_eval import real_curation
+    from benchmarks.bugfix_eval.mine_real import ensure_clone, tree_files
+
     tasks: list[BugTask] = []
-    for project, (files, bugs) in {**PROJECTS_A, **PROJECTS_B}.items():
+    for d in real_curation.apply(json.loads(REAL_TASKS_PATH.read_text(encoding="utf-8"))):
+        repo = ensure_clone(d["project"], d["repo_url"])
+        buggy = tree_files(repo, d["base_commit"])
+        fixed = tree_files(repo, d["fix_commit"])
+        hidden = {p: fixed[p] for p in d["hidden_tests"]}
+        correct = {**buggy, **{p: fixed[p] for p in d["changed_source"] if p in fixed}}
+        tasks.append(
+            BugTask(
+                task_id=d["id"],
+                project=d["project"],
+                issue=d["issue"],
+                buggy_files=buggy,
+                correct_files=correct,
+                hidden_path=d["hidden_tests"][0],
+                hidden_content="",
+                has_legacy_failure=bool(d.get("pre_existing_failures")),
+                fail_to_pass=list(d["fail_to_pass"]),
+                pass_to_pass=list(d["pass_to_pass"]),
+                legacy_failing=list(d.get("pre_existing_failures") or []),
+                hidden_files=hidden,
+                precomputed=True,
+            )
+        )
+    return tasks
+
+
+def build_tasks(suite: str = "classic") -> list[BugTask]:
+    if suite == "real":
+        return build_real_tasks()
+    tasks: list[BugTask] = []
+    for project, (files, bugs) in SUITES[suite].items():
         for bug in bugs:
             buggy = dict(files)
             for path, old, new in bug["mutations"]:
@@ -98,7 +150,7 @@ def _write_tree(root: Path, files: dict[str, str]) -> None:
     for rel, text in files.items():
         fp = root / rel
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(text, encoding="utf-8")
+        fp.write_text(text, encoding="utf-8", newline="")
 
 
 def _host_pytest(files: dict[str, str]) -> tuple[set[str], set[str]]:
@@ -120,6 +172,8 @@ def _host_pytest(files: dict[str, str]) -> tuple[set[str], set[str]]:
 
 def validate_task(t: BugTask) -> dict[str, Any]:
     """正确代码通过隐藏测试；缺陷代码让隐藏测试失败、可见测试不受影响。"""
+    if t.precomputed:  # 真实仓库题在挑题时已经在沙箱里验证过
+        return {"task_id": t.task_id, "valid": bool(t.fail_to_pass), "problems": [], "fail_to_pass": t.fail_to_pass}
     hidden = {t.hidden_path: t.hidden_content}
     ok_pass, ok_fail = _host_pytest({**t.correct_files, **hidden})
     bug_pass, bug_fail = _host_pytest({**t.buggy_files, **hidden})
@@ -146,20 +200,65 @@ def validate_task(t: BugTask) -> dict[str, Any]:
 
 async def score_hidden(pool: SandboxPoolManager, t: BugTask, patched_files: dict[str, str]) -> dict[str, Any]:
     """把补丁叠加到缺陷仓库并放入隐藏测试，在沙箱里跑全部测试评分。"""
-    files = {**t.buggy_files, **patched_files, t.hidden_path: t.hidden_content}
+    files = {**t.buggy_files, **patched_files, **t.hidden}
+    timeout = 240.0 if t.precomputed else 90.0
     with tempfile.TemporaryDirectory(prefix="bfe_score_") as tmp:
         _write_tree(Path(tmp), files)
-        run = await pool.execute_in_warm_pool(Path(tmp), PYTEST_V, timeout_s=90.0)
+        run = await pool.execute_in_warm_pool(Path(tmp), t.pytest_cmd, timeout_s=timeout)
     passed, failed = extract_pytest_nodes(run.stdout, run.stderr)
+    p2p = list(t.pass_to_pass or [])
+    env_excluded: list[str] = []
+    if t.precomputed:
+        # 只算在同一评分环境里、未改动代码上本来就能通过的用例（排除环境差异/偶发失败，参照 SWE-bench）
+        with tempfile.TemporaryDirectory(prefix="bfe_base_") as tmp:
+            _write_tree(Path(tmp), {**t.buggy_files, **t.hidden})
+            base = await pool.execute_in_warm_pool(Path(tmp), t.pytest_cmd, timeout_s=timeout)
+        base_passed, _ = extract_pytest_nodes(base.stdout, base.stderr)
+        env_excluded = sorted(n for n in p2p if n not in base_passed)
+        p2p = [n for n in p2p if n in base_passed]
     f2p_ok = all(n in passed for n in (t.fail_to_pass or []))
-    p2p_broken = sorted(n for n in (t.pass_to_pass or []) if n not in passed)
-    return {
+    p2p_broken = sorted(n for n in p2p if n not in passed)
+    out = {
         "fail_to_pass_passed": f2p_ok,
         "pass_to_pass_broken": p2p_broken,
         "resolved": f2p_ok and not p2p_broken,
         "sandbox_exit_code": run.exit_code,
         "timed_out": run.timed_out,
     }
+    if t.precomputed:
+        out["pass_to_pass_env_excluded"] = env_excluded
+        out["fail_to_pass_failed"] = sorted(n for n in (t.fail_to_pass or []) if n not in passed)
+    return out
+
+
+async def rescore(path: Path, suite: str) -> dict[str, Any]:
+    """不重跑 Agent：从数据库取出当时提交的补丁，用当前评分逻辑重新评分。"""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    tasks = {t.task_id: t for t in build_tasks(suite)}
+    store = CloudStore()
+    pool = SandboxPoolManager(pool_size=3, pool_namespace="p4rescore")
+    await pool.start()
+    try:
+        for cfg_name, cfg in data["configs"].items():
+            for rec in cfg["records"]:
+                if "changed_files" not in rec or rec["task_id"] not in tasks:
+                    continue
+                project_id = f"ev_{cfg_name[:4]}_{rec['task_id']}".replace("-", "_")[:60]
+                runs = store.list_tasks(project_id)
+                approvals = store.list_patch_approvals(task_id=runs[0]["task_id"]) if runs else []
+                if not approvals:
+                    print(f"  {rec['task_id']}: 找不到补丁，跳过", flush=True)
+                    continue
+                before = rec.get("resolved")
+                rec.update(await score_hidden(pool, tasks[rec["task_id"]], dict(approvals[0]["patched_files"])))
+                print(f"  {rec['task_id']:42s} resolved {before} -> {rec['resolved']}", flush=True)
+            cfg["summary"] = summarize(cfg["records"])
+            print(json.dumps(cfg["summary"], ensure_ascii=False), flush=True)
+    finally:
+        await pool.close()
+        store.close()
+    data["rescored_at"] = datetime.now(UTC).isoformat()
+    return data
 
 
 def _setup_project(store: CloudStore, wt: GitWorktreeManager, project_id: str, files: dict[str, str]) -> None:
@@ -195,7 +294,7 @@ async def run_one(
         title=t.task_id,
         goal=t.issue,
         max_steps=40,
-        token_budget=200_000,
+        token_budget=400_000 if t.precomputed else 200_000,
     )
     rec: dict[str, Any] = {
         "task_id": t.task_id,
@@ -231,7 +330,7 @@ async def run_one(
         reviewer_id="eval_maintainer",
         expected_version=approval["version"],
         decision="APPROVED",
-        verification_command=PYTEST_V,
+        verification_command=t.pytest_cmd,
     )
     rec["verify_phase_ms"] = round((perf_counter() - t1) * 1000, 1)
     diff = ver.get("baseline_diff") or {}
@@ -294,7 +393,7 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 async def main_async(args: argparse.Namespace) -> dict[str, Any]:
-    tasks = build_tasks()
+    tasks = build_tasks(args.suite)
     if args.only:
         wanted = set(args.only.split(","))
         tasks = [t for t in tasks if t.task_id in wanted]
@@ -322,7 +421,12 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
         store=store, worktree_manager=wt, sandbox_pool=pool, artifacts_dir="artifacts/phase4_eval"
     )
     out: dict[str, Any] = {
-        "benchmark": "phase4_bugfix_eval_30_tasks",
+        "benchmark": {
+            "classic": "phase4_bugfix_eval_30_tasks",
+            "hard": f"phase6_hard_eval_{len(tasks)}_tasks",
+            "real": f"phase7_real_repo_eval_{len(tasks)}_tasks",
+        }[args.suite],
+        "suite": args.suite,
         "measured_at": datetime.now(UTC).isoformat(),
         "llm_model": os.getenv("MODEL", "deepseek-flash"),
         "database_engine": "postgresql" if store.is_postgres else "sqlite",
@@ -333,6 +437,9 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
         "method": (
             "每个任务：小型 Python 项目 + 注入缺陷 + 问题描述；Agent 只能看到可见测试；"
             "评分放入隐藏 FAIL_TO_PASS 测试，resolved = 隐藏测试全过且原有可见测试不回归。"
+            if args.suite != "real"
+            else "每个任务：真实开源仓库某次修复提交的父版本 + 真实 issue 描述；评分用那次修复里作者写的测试"
+            "（FAIL_TO_PASS），resolved = 这些测试全过且原有测试不回归。"
         ),
         "configs": {},
     }
@@ -369,14 +476,24 @@ def main() -> None:
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--only", default="")
     p.add_argument("--validate-only", action="store_true")
-    p.add_argument("--output", default=str(RESULTS_PATH))
+    p.add_argument("--suite", choices=sorted(SUITES), default="classic", help="classic = 经典 30 题；hard = 困难 15 题；real = 真实开源仓库历史修复")
+    p.add_argument("--output", default="")
+    p.add_argument("--rescore", default="", help="对已有结果文件重新评分（不重跑 Agent）")
     args = p.parse_args()
+    if args.rescore:
+        src = Path(args.rescore)
+        result = asyncio.run(rescore(src, args.suite))
+        Path(args.output or src).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[done] 重新评分写入 {args.output or src}")
+        return
     result = asyncio.run(main_async(args))
     if args.validate_only:
         return
-    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[done] 结果写入 {args.output}")
+    default_out = {"hard": HARD_RESULTS_PATH, "real": REAL_RESULTS_PATH}.get(args.suite, RESULTS_PATH)
+    out_path = Path(args.output or default_out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[done] 结果写入 {out_path}")
 
 
 if __name__ == "__main__":
